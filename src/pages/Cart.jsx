@@ -90,7 +90,7 @@ export default function Cart() {
                   <Icon name="truck" size={18} />
                   <span>
                     {t('shipToMe')}
-                    {!shipOk && <span className="muted small block">{t('freshPickupOnly')}</span>}
+                    {!shipOk && sh.ships && <span className="muted small block">{t('freshPickupOnly')}</span>}
                   </span>
                   <span className="radio-price">{money(SHIPPING_FLAT)}</span>
                 </label>
@@ -127,6 +127,15 @@ export default function Cart() {
   )
 }
 
+function orderWhatsAppText(o, t) {
+  const lines = o.lines.map((l) => `${l.qty} × ${l.name}`).join('\n')
+  const how =
+    o.method === 'pickup'
+      ? `${t('pickupAt')}\n${t('pickupCode')}: ${o.code}`
+      : `${t('shipToMe')}${o.discreet ? ` · ${t('discreet')}` : ''}`
+  return `${t('orderWaIntro')}\n${o.customerName}\n${lines}\n${how}\n${t('total')} ${money(o.totals.total)}`
+}
+
 export function OrderDone({ ids }) {
   const { t, s, shop } = useApp()
   const { navigate } = useRouter()
@@ -146,7 +155,10 @@ export function OrderDone({ ids }) {
       {orders.map((o) => (
         <div key={o.id} className="card pad stack-12">
           <div className="row between">
-            <p className="strong">{shop(o.shopId).name}</p>
+            <div>
+              <p className="strong">{shop(o.shopId).name}</p>
+              <p className="muted small">{o.customerName}</p>
+            </div>
             <span className="muted small">{o.id}</span>
           </div>
           <ul className="plain small">
@@ -174,6 +186,17 @@ export function OrderDone({ ids }) {
             <span className="muted">{t('total')}</span>
             <strong className="num">{money(o.totals.total)}</strong>
           </p>
+          {shop(o.shopId).whatsapp && (
+            <a
+              className="btn btn-gold"
+              href={`https://wa.me/${shop(o.shopId).whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(orderWhatsAppText(o, t))}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon name="send" size={18} />
+              <span>{t('sendOrderWhatsApp')}</span>
+            </a>
+          )}
         </div>
       ))}
       <Button variant="outline" onClick={() => navigate('/me')}>

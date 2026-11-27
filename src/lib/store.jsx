@@ -54,7 +54,7 @@ function initialState() {
   const d2 = next[1].ymd
   const readingDay = addDays(now.ymd, -3)
   return {
-    v: 2,
+    v: 3,
     lang: 'en',
     mode: 'customer',
     demoShop: null,

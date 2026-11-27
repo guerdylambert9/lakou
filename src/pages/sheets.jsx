@@ -266,16 +266,44 @@ export function EventSheet({ id }) {
       </button>
     </div>
   )
+  const eventWhatsApp =
+    sh.whatsapp && (attending || invite) ? (
+      <a
+        className="btn btn-gold"
+        href={`https://wa.me/${sh.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
+          [
+            invite && !attending ? t('eventWaInvite') : t('eventWaGoing'),
+            customerLabel,
+            e.title,
+            fmtRange(lang, e.start, e.end),
+            sh.name,
+          ].join('\n'),
+        )}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Icon name="send" size={18} />
+        <span>{t('sendEventWhatsApp')}</span>
+      </a>
+    ) : null
 
   let footer = null
   if (past) footer = <p className="notice">{t('past')}</p>
-  else if (attending) footer = calendar
+  else if (attending) footer = (
+    <div className="stack-12">
+      {calendar}
+      {eventWhatsApp}
+    </div>
+  )
   else if (e.kind === 'invite') {
     footer = invite ? (
-      <p className="notice">
-        <Icon name="check" size={18} />
-        <span>{invite.status === 'approved' ? t('inviteApproved') : t('inviteRequested')}</span>
-      </p>
+      <div className="stack-12">
+        <p className="notice">
+          <Icon name="check" size={18} />
+          <span>{invite.status === 'approved' ? t('inviteApproved') : t('inviteRequested')}</span>
+        </p>
+        {eventWhatsApp}
+      </div>
     ) : (
       <Button block size="lg" onClick={requestInvite} icon="send">
         {t('requestInvite')}

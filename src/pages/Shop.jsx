@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import QRCode from 'qrcode'
 import { useApp } from '../lib/store.jsx'
 import { hourLabel, isPast } from '../lib/logic.js'
 import { dayLong } from '../i18n.js'
@@ -7,6 +8,48 @@ import { Badge, Empty, Icon, Segmented, Stars } from '../components/ui.jsx'
 import { ShopBanner } from '../components/Art.jsx'
 import { EventCard, OpenBadge, ProductCard, ServiceRow, ShareButton } from '../components/cards.jsx'
 import { useRouter } from '../lib/router.jsx'
+
+function ShopLink({ shop }) {
+  const { t, toast } = useApp()
+  const url = `${window.location.origin}/shop/${shop.id}`
+  const [src, setSrc] = useState('')
+  useEffect(() => {
+    let cancel = false
+    QRCode.toDataURL(url, { margin: 1, width: 280 }).then((data) => {
+      if (!cancel) setSrc(data)
+    })
+    return () => {
+      cancel = true
+    }
+  }, [url])
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url)
+      toast(t('copied'))
+    } catch {
+      /* the address stays on the page */
+    }
+  }
+  return (
+    <div className="card pad stack-12">
+      <p className="eyebrow">{t('shopQr')}</p>
+      <p className="muted small">{t('shopQrHint')}</p>
+      {src && <img className="shop-qr" src={src} alt={t('shopQr')} width={180} height={180} />}
+      <p className="small">
+        <a href={url}>{url}</a>
+      </p>
+      <div className="row wrap gap-8">
+        <a className="btn btn-gold" href={`https://wa.me/?text=${encodeURIComponent(`${t('pageWaText')}\n${url}`)}`} target="_blank" rel="noopener noreferrer">
+          <Icon name="send" size={18} />
+          <span>{t('sendPageWhatsApp')}</span>
+        </a>
+        <button type="button" className="btn btn-outline" onClick={copy}>
+          {t('copyLink')}
+        </button>
+      </div>
+    </div>
+  )
+}
 
 export default function Shop({ id }) {
   const { t, lang, shop, s, reviews } = useApp()
@@ -56,6 +99,19 @@ export default function Shop({ id }) {
                   {t('website')}
                 </a>
               )}
+            </p>
+          )}
+          {sh.whatsapp && (
+            <p>
+              <a
+                className="btn btn-gold"
+                href={`https://wa.me/${sh.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(t('shopWaGreeting', { name: sh.name }))}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Icon name="send" size={18} />
+                <span>{t('messageShopWhatsApp')}</span>
+              </a>
             </p>
           )}
           <div className="row wrap gap-6">
@@ -118,6 +174,7 @@ export default function Shop({ id }) {
 
       {tab === 'about' && (
         <div className="about-grid">
+          <ShopLink shop={sh} />
           <div className="card pad stack-12">
             {(sh.practitioner.title || sh.practitioner.name) && (
               <>

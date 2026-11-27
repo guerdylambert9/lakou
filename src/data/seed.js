@@ -28,6 +28,7 @@ export const SHOPS = [
     area: 'West Palm Beach',
     address: '4734 Okeechobee Blvd, West Palm Beach',
     phone: '(561) 889-9715',
+    whatsapp: '15618899715',
     mapsUrl: 'https://maps.google.com/?cid=11071797964503285499',
     practitioner: { title: '', name: '', bio: 'Haitian shop. Mirak is Kreyòl for miracle.' },
     traditions: ['Vodou'],
@@ -378,6 +379,9 @@ export const PRODUCTS = [
   { id: 'p20', shopId: 'caridad', name: 'Cascarilla, 4 pieces', kr: 'Kaskarilya', category: 'herbs', price: 6, color: '#EFEBE3', art: 'chalk', stock: 30, fulfillment: 'ship', desc: 'Cascarilla chalk, four wrapped pieces.' },
   { id: 'p21', shopId: 'sen-jak', name: 'Saint James print', kr: 'Imaj Sen Jak', category: 'images', price: 18, color: '#9E2A2A', art: 'image', stock: 10, fulfillment: 'ship', desc: 'Saint James print, 8 × 10 in, unframed.' },
   { id: 'p22', shopId: 'sen-jak', name: '7-day candle, red', kr: 'Chandèl 7 jou, wouj', category: 'candles', price: 9, color: '#B3261E', art: 'candle', stock: 20, fulfillment: 'ship', desc: 'Glass-encased candle with about seven days of burn.' },
+  { id: 'p23', shopId: 'mirak', name: '7-day candle, white', kr: 'Chandèl 7 jou, blan', category: 'candles', price: 8, color: '#E9E4D8', art: 'candle', stock: 24, fulfillment: 'pickup', desc: 'Glass-encased candle with about seven days of burn. Pickup at the shop.' },
+  { id: 'p24', shopId: 'mirak', name: 'Florida water, 16 oz', kr: 'Dlo Florida', category: 'waters', price: 8, color: '#7FB7A4', art: 'bottle', stock: 18, fulfillment: 'pickup', desc: 'Classic cologne water used for cleansing and offerings. Pickup at the shop.' },
+  { id: 'p25', shopId: 'mirak', name: 'Novena candle, saint image', kr: 'Chandèl nevèn', category: 'candles', price: 6, color: '#E0B84A', art: 'novena', stock: 20, fulfillment: 'pickup', desc: 'Tall glass candle with a printed saint image. Pickup at the shop.' },
 ]
 
 // mode: 'instant' (pick a time and pay), 'request' (price set after a reading), 'private' (inquiry only).
@@ -396,6 +400,7 @@ export const SERVICES = [
   { id: 's12', shopId: 'kay-limye', name: 'Spiritual bath', kr: 'Beny', mode: 'instant', formats: ['in_person'], duration: 45, price: 75, desc: 'A bath in a quiet private room.' },
   { id: 's13', shopId: 'kay-limye', name: 'House blessing', kr: 'Benediksyon kay', mode: 'request', formats: ['on_site'], duration: 60, price: null, desc: 'A blessing for a new home. Request a date; the manbo replies with a price.' },
   { id: 's14', shopId: 'caridad', name: 'Consulta', kr: 'Konsiltasyon', mode: 'instant', formats: ['in_person'], duration: 30, price: 40, desc: 'A consulta with Luis in Spanish or English.' },
+  { id: 's15', shopId: 'mirak', name: 'Card reading', kr: 'Konsiltasyon', mode: 'instant', formats: ['in_person'], duration: 30, price: 40, desc: 'A reading in the shop. Sample price until the house sets its own.' },
 ]
 
 // kind: 'public' | 'invite' | 'virtual' | 'ticketed'. Times are local to South Florida.
@@ -412,6 +417,7 @@ export const EVENTS = [
   { id: 'e6', shopId: 'ginen', title: 'Service for the dead', kind: 'invite', when: { dow: 0, weeks: 1, start: 17, end: 20 }, place: null, price: 0, capacity: 30, going: 14, dress: 'White', bring: 'A photo of your loved one', desc: 'A smaller service for families who lost someone this year.' },
   { id: 'e7', shopId: 'caridad', title: 'Tambor para Changó', kind: 'invite', start: '2026-12-04T19:00', end: '2026-12-04T23:00', place: null, price: 0, capacity: 80, going: 41, dress: 'White', bring: 'Ask the house', desc: 'A drum celebration on the feast of Santa Bárbara. Invitation only.' },
   { id: 'e8', shopId: 'ginen', title: 'Open house', kind: 'public', when: { dow: 6, weeks: 2, start: 12, end: 16 }, place: null, price: 0, capacity: 60, going: 9, dress: '', bring: '', desc: 'Visit the shop, meet the house and ask about readings and baths. Short readings all afternoon.' },
+  { id: 'e9', shopId: 'mirak', title: 'Saturday at the shop', kind: 'public', when: { dow: 6, weeks: 0, start: 12, end: 16 }, place: null, price: 0, capacity: 30, going: 4, dress: '', bring: '', desc: 'Come by the shop on Saturday afternoon. Say you are coming so the house knows to expect you.' },
 ]
 
 export const REVIEWS = [

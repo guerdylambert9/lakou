@@ -209,6 +209,7 @@ export function BookingDone({ id }) {
           {sv.name} · {sv.kr}
         </p>
         <p>{joinDot(whoAt(sh), sh.name)}</p>
+        <p className="muted small">{b.customerName}</p>
         <p>
           <Icon name="clock" size={16} /> {fmtWhen(lang, b.start)} · {t('minutes', { n: sv.duration })}
         </p>
@@ -219,6 +220,27 @@ export function BookingDone({ id }) {
           <span className="muted">{t('total')}</span>
           <strong className="num">{price(b.price)}</strong>
         </p>
+        {sh.whatsapp && (
+          <a
+            className="btn btn-gold"
+            href={`https://wa.me/${sh.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
+              [
+                t('bookingWaIntro'),
+                b.customerName,
+                `${sv.name} · ${sv.kr}`,
+                sh.name,
+                `${fmtWhen(lang, b.start)} · ${t('minutes', { n: sv.duration })}`,
+                b.format === 'video' ? t('video') : `${t('inPerson')} · ${sh.area}`,
+                `${t('total')} ${price(b.price)}`,
+              ].join('\n'),
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="send" size={18} />
+            <span>{t('sendBookingWhatsApp')}</span>
+          </a>
+        )}
       </div>
       <div className="row wrap gap-8">
         <a className="btn btn-outline btn-md" href={googleCalendarUrl({ title: `${sv.name} · ${sh.name}`, start: b.start, end, location: b.format === 'video' ? 'Video' : sh.area })} target="_blank" rel="noopener noreferrer">
