@@ -15,7 +15,7 @@ import { PageHead } from '../components/Layout.jsx'
 function useOwnerData() {
   const app = useApp()
   const { s } = app
-  const shop = app.shop(OWNER_SHOP_ID)
+  const shop = app.shop(s.ownerShopId) || app.shop(OWNER_SHOP_ID)
   const orders = s.orders.filter((o) => o.shopId === shop.id)
   const bookings = s.bookings.filter((b) => b.shopId === shop.id)
   const events = s.events.filter((e) => e.shopId === shop.id)
@@ -159,30 +159,33 @@ export function OwnerToday() {
     .sort((a, b) => (a.start < b.start ? -1 : 1))
     .slice(0, 5)
   // Sample weekly figures plus anything the demo adds this session.
+  const sample = shop.id === OWNER_SHOP_ID
   const live = orders.filter((o) => o.customerId === 'you').reduce((n, o) => n + o.totals.subtotal, 0)
-  const sales = 1186 + live
+  const sales = (sample ? 1186 : 0) + live
   const liveBookings = bookings.filter((b) => b.status === 'confirmed' && b.start && !isPast(b.start))
-  const bookedCount = 6 + liveBookings.length
-  const bookedValue = 340 + liveBookings.reduce((n, b) => n + (b.price || 0), 0)
+  const bookedCount = (sample ? 6 : 0) + liveBookings.length
+  const bookedValue = (sample ? 340 : 0) + liveBookings.reduce((n, b) => n + (b.price || 0), 0)
   // The shop's next ceremony: Fèt Gede until Nov 1, then whatever comes after it.
   const nextEvent = events.filter((e) => !isPast(e.end || e.start)).sort((a, b) => (a.start < b.start ? -1 : 1))[0]
   const nextGoing = nextEvent ? nextEvent.going + s.attendance.filter((a) => a.eventId === nextEvent.id).length : 0
   const firstName = shop.practitioner.name ? shop.practitioner.name.split(' ')[0] : ''
-  const greetName = firstName ? `${shop.practitioner.title} ${firstName}`.trim() : shop.name
+  const greetName = firstName ? `${shop.practitioner.title} ${firstName}`.trim() : ''
 
   return (
     <div className="stack-24">
       <PageHead
-        title={t('hello', { name: greetName })}
-        sub={shop.name}
+        title={greetName ? t('hello', { name: greetName }) : shop.name}
+        sub={greetName ? shop.name : shop.area}
         action={
           <div className="row wrap gap-8">
             <Button icon="sparkle" onClick={() => openSheet('recommend', shop.id)}>
               {t('recommend')}
             </Button>
-            <Button variant="outline" icon="store" onClick={() => openSheet('personalize', shop.id)}>
-              {shop.personalized ? t('changeShop') : t('showAsYours')}
-            </Button>
+            {sample && (
+              <Button variant="outline" icon="store" onClick={() => openSheet('personalize', shop.id)}>
+                {shop.personalized ? t('changeShop') : t('showAsYours')}
+              </Button>
+            )}
           </div>
         }
       />
@@ -213,7 +216,7 @@ export function OwnerToday() {
 
       <Section title={t('needsReply')} id="needs">
         {needs.length === 0 ? (
-          <Empty icon="check" title={t('allCaughtUp')} />
+          <Empty icon={sample ? 'check' : 'inbox'} title={sample ? t('allCaughtUp') : t('ownerEmpty')} />
         ) : (
           <div className="card list-card">
             {needs.map((n) =>
@@ -602,7 +605,7 @@ export function OwnerCatalog() {
 
 export function RecommendSheet() {
   const { t, s, dispatch, closeSheet, toast, customerLabel, shop: getShop } = useApp()
-  const shop = getShop(OWNER_SHOP_ID)
+  const shop = getShop(s.ownerShopId) || getShop(OWNER_SHOP_ID)
   const readers = useMemo(() => {
     const seen = new Map()
     seen.set('you', `${t('demoCustomer')} · ${customerLabel}`)

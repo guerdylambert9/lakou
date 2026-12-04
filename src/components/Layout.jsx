@@ -6,7 +6,7 @@ import { Wordmark } from './Art.jsx'
 
 function useNavItems() {
   const { t, s, cartCount, shop } = useApp()
-  const ownerShop = shop('ginen')
+  const ownerShop = shop(s.ownerShopId) || shop('ginen')
   const pending =
     s.orders.filter((o) => o.shopId === ownerShop.id && o.status === 'placed').length +
     s.bookings.filter((b) => b.shopId === ownerShop.id && (b.status === 'requested' || b.status === 'inquiry')).length +
@@ -35,19 +35,34 @@ function isActive(item, path) {
 }
 
 export function TopBar() {
-  const { t, s, dispatch, cartCount } = useApp()
+  const { t, s, dispatch, cartCount, shop } = useApp()
   const { path, navigate } = useRouter()
   const items = useNavItems()
   const owner = s.mode === 'owner'
   const switchMode = () => {
-    const mode = owner ? 'customer' : 'owner'
-    dispatch({ type: 'set', patch: { mode, sheet: null } })
-    navigate(mode === 'owner' ? '/owner' : '/')
+    if (owner) {
+      const backTo = s.ownerShopId ? `/shop/${s.ownerShopId}` : '/'
+      dispatch({ type: 'set', patch: { mode: 'customer', sheet: null } })
+      navigate(backTo)
+      return
+    }
+    const onShop = path.match(/^\/shop\/([^/]+)/)?.[1]
+    const ownerShopId = onShop && shop(onShop) ? onShop : s.ownerShopId
+    dispatch({ type: 'set', patch: { mode: 'owner', sheet: null, ownerShopId } })
+    navigate('/owner')
   }
   return (
     <header className="topbar">
       <div className="topbar-in">
-        <button type="button" className="brand" onClick={() => navigate(owner ? '/owner' : '/')} aria-label="Lakou home">
+        <button
+          type="button"
+          className="brand"
+          onClick={() => {
+            if (owner) dispatch({ type: 'set', patch: { mode: 'customer', sheet: null } })
+            navigate('/')
+          }}
+          aria-label="Lakou home"
+        >
           <Wordmark sub={owner ? t('forShops') : null} />
         </button>
         <nav className="topnav" aria-label="Main">

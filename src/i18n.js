@@ -177,6 +177,7 @@ export const STRINGS = {
     // owner
     hello: 'Bonjou, {name}',
     ownerToday: 'Today',
+    ownerEmpty: 'Orders, bookings, and ceremonies for this shop show up here.',
     ownerInbox: 'Orders & bookings',
     ownerInboxShort: 'Inbox',
     ownerEvents: 'Ceremonies',
@@ -479,6 +480,7 @@ export const STRINGS = {
     perShop: 'Chak boutik prepare pa l nan kòmand ou.',
     hello: 'Bonjou, {name}',
     ownerToday: 'Jodi a',
+    ownerEmpty: 'Kòmand, randevou, ak seremoni boutik sa a parèt la.',
     ownerInbox: 'Kòmand ak randevou',
     ownerInboxShort: 'Resepsyon',
     ownerEvents: 'Seremoni',

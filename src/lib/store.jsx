@@ -57,6 +57,7 @@ function initialState() {
     v: 3,
     lang: 'en',
     mode: 'customer',
+    ownerShopId: OWNER_SHOP_ID,
     demoShop: null,
     products: PRODUCTS,
     services: SERVICES,

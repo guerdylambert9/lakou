@@ -68,8 +68,8 @@ function Shell() {
   useEffect(() => {
     const ownerPath = path.startsWith('/owner')
     if (s.mode === 'owner' && !ownerPath) navigate('/owner', { replace: true })
-    if (s.mode === 'customer' && ownerPath) navigate('/', { replace: true })
-  }, [s.mode, path, navigate])
+    if (s.mode === 'customer' && ownerPath) navigate(s.ownerShopId ? `/shop/${s.ownerShopId}` : '/', { replace: true })
+  }, [s.mode, s.ownerShopId, path, navigate])
 
   useEffect(() => {
     document.documentElement.lang = s.lang === 'kr' ? 'ht' : 'en'
