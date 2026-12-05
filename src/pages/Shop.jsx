@@ -54,14 +54,14 @@ function ShopLink({ shop }) {
 export default function Shop({ id }) {
   const { t, lang, shop, s, reviews } = useApp()
   const router = useRouter()
-  const [tab, setTab] = useState('services')
   const sh = shop(id)
-  if (!sh) return <Empty icon="store" title={t('nothingYet')} />
-  const products = s.products.filter((p) => p.shopId === sh.id)
-  const services = s.services.filter((x) => x.shopId === sh.id)
-  const events = s.events.filter((e) => e.shopId === sh.id).sort((a, b) => (a.start < b.start ? -1 : 1))
+  const products = sh ? s.products.filter((p) => p.shopId === sh.id) : []
+  const services = sh ? s.services.filter((x) => x.shopId === sh.id) : []
+  const events = sh ? s.events.filter((e) => e.shopId === sh.id).sort((a, b) => (a.start < b.start ? -1 : 1)) : []
   const upcoming = events.filter((e) => !isPast(e.end || e.start))
-  const shopReviews = reviews.filter((r) => r.shopId === sh.id)
+  const shopReviews = sh ? reviews.filter((r) => r.shopId === sh.id) : []
+  const [tab, setTab] = useState(services.length ? 'services' : products.length ? 'supplies' : 'services')
+  if (!sh) return <Empty icon="store" title={t('nothingYet')} />
 
   return (
     <div className="stack-16">

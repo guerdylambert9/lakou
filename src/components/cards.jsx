@@ -78,6 +78,7 @@ export function ShopCard({ shop }) {
 
 export function ProductBadges({ product }) {
   const { t } = useApp()
+  if (product.stock <= 0) return <Badge>{t('soldOut')}</Badge>
   if (product.sacred) return <Badge tone="gold">{t('askInStore')}</Badge>
   if (product.fulfillment === 'store')
     return (
@@ -86,8 +87,8 @@ export function ProductBadges({ product }) {
         {product.minAge ? ` · ${t('age21')}` : ''}
       </Badge>
     )
-  if (product.stock <= 0) return <Badge>{t('soldOut')}</Badge>
   if (product.fulfillment === 'pickup') return <Badge tone="amber">{t('pickupOnly')}</Badge>
+  if (product.fulfillment === 'ship') return <Badge tone="indigo">{t('shipsOrPickup')}</Badge>
   return null
 }
 

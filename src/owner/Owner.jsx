@@ -147,6 +147,7 @@ function InviteRow({ i }) {
 
 export function OwnerToday() {
   const d = useOwnerData()
+  const { navigate } = useRouter()
   const { t, lang, shop, orders, bookings, events, invites, openSheet, s } = d
   const now = shopNow()
   const needs = [
@@ -178,6 +179,11 @@ export function OwnerToday() {
         sub={greetName ? shop.name : shop.area}
         action={
           <div className="row wrap gap-8">
+            {!sample && (
+              <Button icon="plus" onClick={() => navigate('/owner/catalog')}>
+                {t('addProduct')}
+              </Button>
+            )}
             <Button icon="sparkle" onClick={() => openSheet('recommend', shop.id)}>
               {t('recommend')}
             </Button>
@@ -216,7 +222,13 @@ export function OwnerToday() {
 
       <Section title={t('needsReply')} id="needs">
         {needs.length === 0 ? (
-          <Empty icon={sample ? 'check' : 'inbox'} title={sample ? t('allCaughtUp') : t('ownerEmpty')} />
+          <Empty icon={sample ? 'check' : 'inbox'} title={sample ? t('allCaughtUp') : t('ownerEmpty')}>
+            {!sample && (
+              <Button icon="plus" onClick={() => navigate('/owner/catalog')}>
+                {t('addProduct')}
+              </Button>
+            )}
+          </Empty>
         ) : (
           <div className="card list-card">
             {needs.map((n) =>
@@ -456,7 +468,9 @@ export function OwnerCatalog() {
   const { t, lang, s, dispatch, toast, shop } = d
   const products = s.products.filter((p) => p.shopId === shop.id)
   const services = s.services.filter((x) => x.shopId === shop.id)
-  const [f, setF] = useState(BLANK_PRODUCT)
+  const blank = { ...BLANK_PRODUCT, fulfillment: 'pickup' }
+  const [f, setF] = useState(blank)
+  const [pending, setPending] = useState(null)
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
   const valid = f.name.trim().length > 2 && (f.sacred || Number(f.price) > 0)
   const add = (e) => {
@@ -483,13 +497,13 @@ export function OwnerCatalog() {
       },
     })
     toast(t('productAdded'))
-    setF(BLANK_PRODUCT)
+    setF(blank)
   }
   return (
     <div className="stack-24">
       <PageHead title={t('ownerCatalog')} sub={shop.name} />
 
-      <Section title={t('services')} id="cat-services">
+      {services.length > 0 && <Section title={t('services')} id="cat-services">
         <div className="card list-card">
           {services.map((sv) => (
             <div key={sv.id} className="list-row static">
@@ -521,7 +535,7 @@ export function OwnerCatalog() {
             </div>
           ))}
         </div>
-      </Section>
+      </Section>}
 
       <div className="owner-catalog">
         <Section title={t('products')} id="cat-products">
@@ -537,7 +551,7 @@ export function OwnerCatalog() {
                   </p>
                   <ProductBadges product={p} />
                 </div>
-                {!p.sacred && p.fulfillment !== 'store' && (
+                <div className="row-actions">
                   <Toggle
                     compact
                     id={`stock-${p.id}`}
@@ -545,7 +559,10 @@ export function OwnerCatalog() {
                     onChange={(v) => dispatch({ type: 'product/update', id: p.id, patch: { stock: v ? Math.max(1, p.stock || 10) : 0 } })}
                     label={`${t('inStockToggle')}: ${p.name}`}
                   />
-                )}
+                  <Button size="sm" variant="ghost" onClick={() => setPending(p)}>
+                    {t('remove')}
+                  </Button>
+                </div>
               </div>
             ))}
           </div>
@@ -558,6 +575,18 @@ export function OwnerCatalog() {
           <Field label={t('name')} htmlFor="pr-name">
             <input id="pr-name" value={f.name} onChange={set('name')} placeholder="7-day candle, black" required />
           </Field>
+          <fieldset className="radio-group" disabled={f.sacred || f.age}>
+            <legend className="strong">{t('fulfillment')}</legend>
+            <p className="muted small">{t('fulfillmentHint')}</p>
+            <label className={`radio ${f.fulfillment === 'pickup' ? 'is-on' : ''}`}>
+              <input type="radio" name="pr-ful" value="pickup" checked={f.fulfillment === 'pickup'} onChange={set('fulfillment')} />
+              <span>{t('f_pickup')}</span>
+            </label>
+            <label className={`radio ${f.fulfillment === 'ship' ? 'is-on' : ''}`}>
+              <input type="radio" name="pr-ful" value="ship" checked={f.fulfillment === 'ship'} onChange={set('fulfillment')} />
+              <span>{t('f_ship')}</span>
+            </label>
+          </fieldset>
           <div className="grid-2">
             <Field label={t('category')} htmlFor="pr-cat">
               <select id="pr-cat" value={f.category} onChange={set('category')}>
@@ -569,17 +598,10 @@ export function OwnerCatalog() {
               </select>
             </Field>
             <Field label={`${t('price')} ($)`} htmlFor="pr-price">
-              <input id="pr-price" type="number" min="0" step="0.5" inputMode="decimal" value={f.price} onChange={set('price')} disabled={f.sacred} />
+              <input id="pr-price" type="number" min="0" step="0.01" inputMode="decimal" value={f.price} onChange={set('price')} disabled={f.sacred} />
             </Field>
             <Field label={t('stock')} htmlFor="pr-stock">
               <input id="pr-stock" type="number" min="0" inputMode="numeric" value={f.stock} onChange={set('stock')} />
-            </Field>
-            <Field label={t('fulfillment')} htmlFor="pr-ful">
-              <select id="pr-ful" value={f.fulfillment} onChange={set('fulfillment')} disabled={f.sacred || f.age}>
-                <option value="ship">{t('f_ship')}</option>
-                <option value="pickup">{t('f_pickup')}</option>
-                <option value="store">{t('f_store')}</option>
-              </select>
             </Field>
           </div>
           <label className="check" htmlFor="pr-age">
@@ -597,6 +619,31 @@ export function OwnerCatalog() {
           </Button>
         </form>
       </div>
+      <Sheet
+        open={!!pending}
+        onClose={() => setPending(null)}
+        title={pending ? t('removeProductAsk', { name: pending.name }) : ''}
+        labelClose={t('close')}
+        footer={
+          <div className="row wrap gap-8">
+            <Button variant="ghost" onClick={() => setPending(null)}>
+              {t('keepItem')}
+            </Button>
+            <Button
+              className="grow"
+              onClick={() => {
+                dispatch({ type: 'product/remove', id: pending.id })
+                toast(t('productRemoved'))
+                setPending(null)
+              }}
+            >
+              {t('remove')}
+            </Button>
+          </div>
+        }
+      >
+        <p>{t('removeProductBody')}</p>
+      </Sheet>
     </div>
   )
 }

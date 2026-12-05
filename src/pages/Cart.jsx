@@ -85,12 +85,12 @@ export default function Cart() {
                   </span>
                   <span className="radio-price">{t('free')}</span>
                 </label>
-                <label className={`radio ${method === 'ship' ? 'is-on' : ''} ${!shipOk || !sh.ships ? 'is-disabled' : ''}`}>
-                  <input type="radio" name={`m-${g.shopId}`} disabled={!shipOk || !sh.ships} checked={method === 'ship'} onChange={() => dispatch({ type: 'cart/method', shopId: g.shopId, method: 'ship' })} />
+                <label className={`radio ${method === 'ship' ? 'is-on' : ''} ${!shipOk ? 'is-disabled' : ''}`}>
+                  <input type="radio" name={`m-${g.shopId}`} disabled={!shipOk} checked={method === 'ship'} onChange={() => dispatch({ type: 'cart/method', shopId: g.shopId, method: 'ship' })} />
                   <Icon name="truck" size={18} />
                   <span>
                     {t('shipToMe')}
-                    {!shipOk && sh.ships && <span className="muted small block">{t('freshPickupOnly')}</span>}
+                    {!shipOk && <span className="muted small block">{t('freshPickupOnly')}</span>}
                   </span>
                   <span className="radio-price">{money(SHIPPING_FLAT)}</span>
                 </label>

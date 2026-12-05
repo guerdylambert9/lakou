@@ -169,6 +169,8 @@ function reducer(s, a) {
       return { ...s, products: [a.product, ...s.products] }
     case 'product/update':
       return { ...s, products: upd(s.products, a.id, a.patch) }
+    case 'product/remove':
+      return { ...s, products: s.products.filter((p) => p.id !== a.id), cart: s.cart.filter((c) => c.productId !== a.id) }
     case 'service/update':
       return { ...s, services: upd(s.services, a.id, a.patch) }
     case 'rec/add':
